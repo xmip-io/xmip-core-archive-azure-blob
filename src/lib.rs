@@ -37,6 +37,7 @@ use azure_blob::Client;
 use transport::Presenting;
 
 /// An archive that keeps items as blobs under one prefix of one container.
+#[derive(Debug)]
 pub struct AzureBlobArchive {
     endpoint: String,
     account: String,
@@ -136,11 +137,10 @@ impl Named for AzureBlobArchive {
 
     /// The blob a receipt names in this archive's container: what follows
     /// the origin of the container itself.
-    fn key(&self, location: &str) -> Result<String, ArchiveError> {
+    fn key<'a>(&self, location: &'a str) -> Result<&'a str, ArchiveError> {
         location
-            .strip_prefix(&self.location(""))
+            .strip_prefix(self.location("").as_str())
             .filter(|blob| !blob.is_empty())
-            .map(str::to_string)
             .ok_or_else(|| ArchiveError {
                 message: format!(
                     "{location} is not a blob in this archive's container, {}",
@@ -468,7 +468,7 @@ mod tests {
             "azure-blob://orders-archive/elsewhere/n",
         ] {
             receipt.location = location.to_string();
-            assert!(store.restore(&receipt).is_err(), "{location}");
+            assert_matches!(store.restore(&receipt), Err(_), "{location}");
         }
         let far_end = FarEnd::new();
         let unsigned = AzureBlobArchive::new(format!("http://{}", far_end.address), "acct", "c");
