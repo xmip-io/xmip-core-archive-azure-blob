@@ -16,7 +16,7 @@ archive's.
 Each request is signed by the identity the archive is handed
 (`AzureBlobArchive::presenting`): the account key, presented by Shared
 Key's module,
-[xmip-core-authenticate-azure-shared-key](https://github.com/xmip-io/xmip-core-authenticate-azure-shared-key),
+[xmip-core-identity-azure-shared-key](https://github.com/xmip-io/xmip-core-identity-azure-shared-key),
 handed in by the build, through the transport's `Client` (ADR-0068,
 amendment 2026-12-04). Its tests sign and admit by stand-ins.
 
