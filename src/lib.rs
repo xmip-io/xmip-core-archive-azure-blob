@@ -93,12 +93,9 @@ impl AzureBlobArchive {
     }
 
     fn client(&self) -> Result<Client, ArchiveError> {
-        let client = Client::new(&self.endpoint, &self.account, self.presenting.clone())
-            .map_err(ArchiveError::caused_by)?;
-        Ok(match self.timeout {
-            Some(timeout) => client.timing_out_after(timeout),
-            None => client,
-        })
+        Client::new(&self.endpoint, &self.account, self.presenting.clone())
+            .map(|client| client.timing_out_after(self.timeout))
+            .map_err(ArchiveError::caused_by)
     }
 }
 
@@ -190,7 +187,7 @@ mod tests {
             let address = listener.local_addr().expect("address").to_string();
             let admit = http::fixture::admitting(SHARED_KEY[0], "acct", KEY);
             let serving = std::thread::spawn(move || {
-                let mut session = Session::new(Some(admit)).timing_out_after(secs(2));
+                let mut session = Session::new(Some(admit)).timing_out_after(Some(secs(2)));
                 let mut events = Vec::new();
                 // A connection that sends nothing is the test saying done.
                 while let Ok(event) = session.serve_one(&listener) {
@@ -216,7 +213,7 @@ mod tests {
                 Some(presenting()),
             )
             .expect("endpoint")
-            .timing_out_after(secs(2))
+            .timing_out_after(Some(secs(2)))
         }
 
         /// What the far end holds and what it saw.
