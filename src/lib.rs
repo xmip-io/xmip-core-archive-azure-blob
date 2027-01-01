@@ -348,14 +348,14 @@ mod tests {
         store.archive(original.clone()).expect("archive");
         // Stopped between the two: the claim made, the bytes not there.
         let client = far_end.client();
-        let (_, etag) = client
+        let listed = client
             .list(CONTAINER, BYTES)
             .expect("list")
             .into_iter()
-            .find(|(name, _)| name == BYTES)
+            .find(|entry| entry.name == BYTES)
             .expect("listed");
         client
-            .delete_as_listed(CONTAINER, BYTES, &etag)
+            .delete_as_listed(CONTAINER, BYTES, &listed.stamp)
             .expect("deleted");
         let mut other = original.clone();
         other.bytes = b"another item".to_vec();
